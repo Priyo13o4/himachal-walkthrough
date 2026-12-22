@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Private preview</title>
+<style>body{margin:0;height:100dvh;display:grid;place-items:center;background:#f3f7ef;color:#0c483f;font:16px/1.6 system-ui,sans-serif}main{max-width:415px;padding:28px}h1{font:37px/1.2 Georgia;margin:15px 0 5px}p{color:#34564f}svg{width:46px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linejoin:round}</style></head>
+<body><main aria-live="polite"><svg viewBox="0 0 28 28"><rect x="4" y="11" width="20" height="15" rx="3"/><path d="M8 11V8a6 6 0 0 1 12 0v3M14 17v4"/></svg><h1>Opening preview…</h1><p>Preparing the interactive walkthrough.</p></main>
+<script>
+(async()=>{
+const hash=location.hash.split('~')[1]
+function locked(title,msg){document.querySelector('h1').textContent=title;document.querySelector('p').textContent=msg;window.onhashchange=()=>location.reload()}
+if(!hash||!/^[A-Za-z0-9_-]{43}$/.test(hash))return locked('Full link required','Open the complete invitation link, including everything after the # symbol.')
+try{
+ const bytes=Uint8Array.from(atob(hash.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0))
+ const key=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt'])
+ const res=await fetch('./preview.bin?v=cd3ae1b1f6b4',{credentials:'omit',referrerPolicy:'no-referrer'})
+ if(!res.ok)throw new Error('Download')
+ const buf=new Uint8Array(await res.arrayBuffer())
+ const body=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12))
+ const view=await new Response(new Blob([body]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+ document.open();document.write(view);document.close()
+}catch(e){locked('Unable to open preview','Check the full invitation link and connection, then try again in a current browser.')}
+})()
+</script></body></html>
