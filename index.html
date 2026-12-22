@@ -11,7 +11,7 @@ if(!hash||!/^[A-Za-z0-9_-]{43}$/.test(hash))return locked('Full link required','
 try{
  const bytes=Uint8Array.from(atob(hash.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0))
  const key=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt'])
- const res=await fetch('./preview.bin?v=fd93d9a7be69',{credentials:'omit',referrerPolicy:'no-referrer'})
+ const res=await fetch('./preview.bin?v=cf42dbb79457',{credentials:'omit',referrerPolicy:'no-referrer'})
  if(!res.ok)throw new Error('Download')
  const buf=new Uint8Array(await res.arrayBuffer())
  const body=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12))
